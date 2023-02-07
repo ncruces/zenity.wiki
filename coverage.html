@@ -85,7 +85,7 @@
 				
 				<option value="file14">github.com/ncruces/zenity/internal/zenutil/progress_unix.go (0.0%)</option>
 				
-				<option value="file15">github.com/ncruces/zenity/internal/zenutil/run_unix.go (61.5%)</option>
+				<option value="file15">github.com/ncruces/zenity/internal/zenutil/run_unix.go (64.1%)</option>
 				
 				<option value="file16">github.com/ncruces/zenity/list.go (100.0%)</option>
 				
@@ -1230,7 +1230,7 @@ func Run(ctx context.Context, args []string) ([]byte, error) <span class="cov8" 
 
         <span class="cov8" title="1">if ctx != nil </span><span class="cov8" title="1">{
                 out, err := exec.CommandContext(ctx, tool, args...).Output()
-                if ctx.Err() != nil </span><span class="cov0" title="0">{
+                if ctx.Err() != nil </span><span class="cov8" title="1">{
                         err = ctx.Err()
                 }</span>
                 <span class="cov8" title="1">return out, err</span>
