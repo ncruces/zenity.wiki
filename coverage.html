@@ -67,7 +67,7 @@
 				
 				<option value="file5">github.com/ncruces/zenity/entry_unix.go (100.0%)</option>
 				
-				<option value="file6">github.com/ncruces/zenity/file.go (95.9%)</option>
+				<option value="file6">github.com/ncruces/zenity/file.go (99.3%)</option>
 				
 				<option value="file7">github.com/ncruces/zenity/file_unix.go (97.3%)</option>
 				
@@ -287,7 +287,6 @@ import (
         "os"
         "path/filepath"
         "strings"
-        "syscall"
         "unicode"
 )
 
@@ -609,25 +608,17 @@ func isUniformTypeIdentifier(pattern string) bool <span class="cov8" title="1">{
         <span class="cov8" title="1">return true</span>
 }
 
-func splitDirAndName(path string) (dir, name string) <span class="cov8" title="1">{
-        if path != "" </span><span class="cov8" title="1">{
-                fi, err := os.Stat(path)
-                if err == nil &amp;&amp; fi.IsDir() </span><span class="cov8" title="1">{
-                        return path, ""
-                }</span>
-        }
-        <span class="cov8" title="1">return filepath.Split(path)</span>
-}
-
-func checkIsDir(path string) error <span class="cov0" title="0">{
-        fi, err := os.Stat(path)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
+func splitDirAndName(path string) (dir, name string, err error) <span class="cov8" title="1">{
+        if path == "" </span><span class="cov0" title="0">{
+                return "", "", nil
         }</span>
-        <span class="cov0" title="0">if fi.IsDir() </span><span class="cov0" title="0">{
-                return nil
+        <span class="cov8" title="1">fi, err := os.Stat(path)
+        if err == nil &amp;&amp; fi.IsDir() </span><span class="cov8" title="1">{
+                return path, "", nil
         }</span>
-        <span class="cov0" title="0">return &amp;os.PathError{Path: path, Err: syscall.ENOTDIR}</span>
+        <span class="cov8" title="1">dir, name = filepath.Split(path)
+        _, err = os.Stat(dir)
+        return dir, name, err</span>
 }
 </pre>
 		
