@@ -617,7 +617,10 @@ func splitDirAndName(path string) (dir, name string, err error) <span class="cov
                 return path, "", nil
         }</span>
         <span class="cov8" title="1">dir, name = filepath.Split(path)
-        _, err = os.Stat(dir)
+        if dir == "" </span><span class="cov8" title="1">{
+                return "", name, nil
+        }</span>
+        <span class="cov8" title="1">_, err = os.Stat(dir)
         return dir, name, err</span>
 }
 </pre>
