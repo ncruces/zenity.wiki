@@ -440,12 +440,14 @@ func (f FileFilters) types() []string <span class="cov8" title="1">{
                                 res = append(res, pattern)
                                 continue</span>
                         }
+                        <span class="cov8" title="1">ext := filepath.Ext(pattern)
+                        if ext == "" </span><span class="cov8" title="1">{
+                                continue</span>
+                        }
 
-                        <span class="cov8" title="1">ext := pattern[strings.LastIndexByte(pattern, '.')+1:]
-
-                        var escape bool
+                        <span class="cov8" title="1">var escape bool
                         var buf strings.Builder
-                        for _, b := range []byte(removeClasses(ext)) </span><span class="cov8" title="1">{
+                        for _, b := range []byte(removeClasses(ext[1:])) </span><span class="cov8" title="1">{
                                 switch </span>{
                                 case escape:<span class="cov8" title="1">
                                         escape = false</span>
@@ -457,9 +459,7 @@ func (f FileFilters) types() []string <span class="cov8" title="1">{
                                 }
                                 <span class="cov8" title="1">buf.WriteByte(b)</span>
                         }
-                        <span class="cov8" title="1">if buf.Len() &gt; 0 </span><span class="cov8" title="1">{
-                                res = append(res, buf.String())
-                        }</span>
+                        <span class="cov8" title="1">res = append(res, buf.String())</span>
                 }
         }
         <span class="cov8" title="1">if res == nil </span><span class="cov8" title="1">{
