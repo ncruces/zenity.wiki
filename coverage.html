@@ -440,7 +440,7 @@ func (f FileFilters) types() []string <span class="cov8" title="1">{
                                 res = append(res, pattern)
                                 continue</span>
                         }
-                        <span class="cov8" title="1">ext := filepath.Ext(pattern)
+                        <span class="cov8" title="1">ext := filepath.Ext(filepath.ToSlash(pattern))
                         if ext == "" </span><span class="cov8" title="1">{
                                 continue</span>
                         }
