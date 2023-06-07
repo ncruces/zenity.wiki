@@ -465,8 +465,8 @@ func (f FileFilters) types() []string <span class="cov8" title="1">{
         <span class="cov8" title="1">if res == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        // Workaround for macOS bug: first type cannot be a four letter extension, so prepend empty string.
-        <span class="cov8" title="1">return append([]string{""}, res...)</span>
+        // Workaround for macOS bug: first type cannot be a four letter extension, so prepend dot string.
+        <span class="cov8" title="1">return append([]string{"."}, res...)</span>
 }
 
 // Unix patterns are case-sensitive. Fold them if requested.
