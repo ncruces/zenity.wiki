@@ -99,9 +99,9 @@
 				
 				<option value="file21">github.com/ncruces/zenity/notify_unix.go (53.3%)</option>
 				
-				<option value="file22">github.com/ncruces/zenity/progress.go (100.0%)</option>
+				<option value="file22">github.com/ncruces/zenity/progress.go (81.8%)</option>
 				
-				<option value="file23">github.com/ncruces/zenity/progress_unix.go (85.7%)</option>
+				<option value="file23">github.com/ncruces/zenity/progress_unix.go (81.2%)</option>
 				
 				<option value="file24">github.com/ncruces/zenity/pwd.go (100.0%)</option>
 				
@@ -1091,6 +1091,7 @@ type progressDialog struct {
         ctx     context.Context
         cmd     *exec.Cmd
         max     int
+        close   bool
         percent bool
         closed  int32
         lines   chan string
@@ -1112,7 +1113,10 @@ func (d *progressDialog) Text(text string) error <span class="cov0" title="0">{
 }</span>
 
 func (d *progressDialog) Value(value int) error <span class="cov0" title="0">{
-        if d.percent </span><span class="cov0" title="0">{
+        if value &gt;= d.max &amp;&amp; d.close </span><span class="cov0" title="0">{
+                return d.Close()
+        }</span>
+        <span class="cov0" title="0">if d.percent </span><span class="cov0" title="0">{
                 return d.send(strconv.FormatFloat(100*float64(value)/float64(d.max), 'f', -1, 64))
         }</span> else<span class="cov0" title="0"> {
                 return d.send(strconv.Itoa(value))
@@ -1247,7 +1251,7 @@ func Run(ctx context.Context, args []string) ([]byte, error) <span class="cov8" 
 }
 
 // RunProgress is internal.
-func RunProgress(ctx context.Context, max int, extra *string, args []string) (*progressDialog, error) <span class="cov8" title="1">{
+func RunProgress(ctx context.Context, max int, close bool, extra *string, args []string) (*progressDialog, error) <span class="cov8" title="1">{
         pathOnce.Do(initPath)
         if Command &amp;&amp; path != "" </span><span class="cov0" title="0">{
                 if Timeout &gt; 0 </span><span class="cov0" title="0">{
@@ -1278,6 +1282,7 @@ func RunProgress(ctx context.Context, max int, extra *string, args []string) (*p
                 cmd:     cmd,
                 max:     max,
                 percent: true,
+                close:   close,
                 lines:   make(chan string),
                 done:    make(chan struct{}),
         }
@@ -1619,6 +1624,11 @@ func NoCancel() Option <span class="cov8" title="1">{
         return funcOption(func(o *options) </span><span class="cov8" title="1">{ o.noCancel = true }</span>)
 }
 
+// AutoClose returns an Option to dismiss the dialog when 100% has been reached.
+func AutoClose() Option <span class="cov0" title="0">{
+        return funcOption(func(o *options) </span><span class="cov0" title="0">{ o.autoClose = true }</span>)
+}
+
 // TimeRemaining returns an Option to estimate when progress will reach 100% (Unix only).
 func TimeRemaining() Option <span class="cov8" title="1">{
         return funcOption(func(o *options) </span><span class="cov8" title="1">{ o.timeRemaining = true }</span>)
@@ -1646,10 +1656,13 @@ func progress(opts options) (ProgressDialog, error) <span class="cov8" title="1"
         <span class="cov8" title="1">if opts.noCancel </span><span class="cov0" title="0">{
                 args = append(args, "--no-cancel")
         }</span>
+        <span class="cov8" title="1">if opts.autoClose </span><span class="cov0" title="0">{
+                args = append(args, "--auto-close")
+        }</span>
         <span class="cov8" title="1">if opts.timeRemaining </span><span class="cov0" title="0">{
                 args = append(args, "--time-remaining")
         }</span>
-        <span class="cov8" title="1">return zenutil.RunProgress(opts.ctx, opts.maxValue, opts.extraButton, args)</span>
+        <span class="cov8" title="1">return zenutil.RunProgress(opts.ctx, opts.maxValue, opts.autoClose, opts.extraButton, args)</span>
 }
 </pre>
 		
@@ -1908,6 +1921,7 @@ type options struct {
         // Progress indication options
         maxValue      int
         noCancel      bool
+        autoClose     bool
         timeRemaining bool
 
         // Context for timeout
