@@ -89,7 +89,7 @@
 				
 				<option value="file16">github.com/ncruces/zenity/list.go (100.0%)</option>
 				
-				<option value="file17">github.com/ncruces/zenity/list_unix.go (75.0%)</option>
+				<option value="file17">github.com/ncruces/zenity/list_unix.go (77.4%)</option>
 				
 				<option value="file18">github.com/ncruces/zenity/msg.go (100.0%)</option>
 				
@@ -1367,7 +1367,11 @@ func DisallowEmpty() Option <span class="cov8" title="1">{
 
 package zenity
 
-import "github.com/ncruces/zenity/internal/zenutil"
+import (
+        "slices"
+
+        "github.com/ncruces/zenity/internal/zenutil"
+)
 
 func list(text string, items []string, opts options) (string, error) <span class="cov8" title="1">{
         args := []string{"--list", "--hide-header", "--text", text}
@@ -1392,15 +1396,6 @@ func list(text string, items []string, opts options) (string, error) <span class
         return strResult(opts, out, err)</span>
 }
 
-func isSelected(defaults []string, value string) string <span class="cov8" title="1">{
-        for _, d := range defaults </span><span class="cov0" title="0">{
-                if d == value </span><span class="cov0" title="0">{
-                        return "TRUE"
-                }</span>
-        }
-        <span class="cov8" title="1">return "FALSE"</span>
-}
-
 func listMultiple(text string, items []string, opts options) ([]string, error) <span class="cov8" title="1">{
         args := []string{"--list", "--hide-header", "--text", text, "--multiple", "--separator", zenutil.Separator}
         args = appendGeneral(args, opts)
@@ -1413,8 +1408,12 @@ func listMultiple(text string, items []string, opts options) ([]string, error) <
         if opts.listKind == checkListKind || len(opts.defaultItems) &gt; 0 </span><span class="cov8" title="1">{
                 args = append(args, "--checklist", "--column=", "--column=")
                 for _, i := range items </span><span class="cov8" title="1">{
-                        args = append(args, isSelected(opts.defaultItems, i), i)
-                }</span>
+                        selected := ""
+                        if slices.Contains(opts.defaultItems, i) </span><span class="cov0" title="0">{
+                                selected = "true"
+                        }</span>
+                        <span class="cov8" title="1">args = append(args, selected, i)</span>
+                }
         } else<span class="cov0" title="0"> {
                 args = append(args, "--column=")
                 args = append(args, items...)
